@@ -1,0 +1,192 @@
+<body onload="setup()" style="background-color: green; display:flex; justify-content: center;">
+<style>
+.button{
+    border-radius: 1em;
+    background-color: darkred;
+    color: gold;
+    border-color: gold;
+    padding: .5em;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.snowflake{
+    position: fixed;
+    background-color: aliceblue;
+    border-radius: 1em;
+    width: 10px;
+    height: 10px;
+}
+
+</style>
+<div style="width: 35%; min-width: 256px; align-self: center;">
+    <div>
+        <h1 class="button">Aaron's XMas EP 2026</h1>
+        <img src="../images/xmas-ep-26/albumart.jpg" style="width: 100%; border-radius: 1em;"/>
+        <h4 class="button">Album art by Sally</h4>
+    </div> 
+    <div>
+        <audio id="player" src="../audio/xmas-ep-26/Jingle Bells.m4a" autoplay="true">
+        </audio>
+    </div>
+    <div style="background-color: beige; border-radius: 1em; margin: .5em; padding:.25em">
+        <ol id="trackList">
+        </ol>
+    </div>
+    <div style="text-align: center;">
+        <span id="buttonPrev" class="button">Prev</span>
+        <span id="buttonPlay" class="button">Play</span>
+        <span id="buttonPause" class="button">Pause</span>
+        <span id="buttonNext" class="button">Next</span>
+    </div>
+</div>
+<div id="snowstorm" style="width: 100%; position: fixed; z-index: -1;"></div>
+</body>
+<script>
+var index = 0
+let order = [
+    "Jingle Bells",
+    "Let It Snow",
+    "Santa Claus is Coming to Town",
+    "Deck The Halls"
+];
+
+let path = "../audio/xmas-ep-26/"
+let filetype = ".m4a"
+
+function setup() {
+    document.getElementById("buttonPrev").addEventListener("click", selectPrevious);
+    document.getElementById("buttonPlay").addEventListener("click",  selectPlay);
+    document.getElementById("buttonPause").addEventListener("click", selectPause);
+    document.getElementById("buttonNext").addEventListener("click", selectNext);
+    document.getElementById("player").addEventListener("ended",  selectNext);
+    populateTrackList();
+    index = 0;
+    playTrack(index);
+    setupSnowflakes();
+}
+
+function populateTrackList(){
+    var trackList = document.getElementById("trackList");
+    order.forEach(function(trackName){
+        var trackDisplay = document.createElement("li");
+        trackDisplay.id = trackName;
+        trackDisplay.innerHTML = "<p>"+trackName+"</p>";
+        trackList.appendChild(trackDisplay);
+    });
+}
+
+function selectPrevious() {
+    index -= 1;
+    if(index < 0){
+        index = 0;
+    }
+    playTrack(index);
+}
+
+function selectPlay() {
+    document.getElementById("player").play();
+    if(index >= order.length){
+        index = 0;
+        playTrack(index);
+    }
+}
+
+function selectPause() {
+    document.getElementById("player").pause();
+}
+
+function selectNext() {
+    index += 1;
+    playTrack(index);
+}
+
+function playTrack(newIndex){
+    var player = document.getElementById("player");
+    player.pause();
+    if(newIndex >= order.length){
+        updateTrackDisplay();
+        return;
+    }
+    index = newIndex;
+    player.src = path + order[newIndex] + filetype;
+    player.play();
+    updateTrackDisplay();
+}
+
+function updateTrackDisplay(){
+    var tracks = document.getElementsByTagName("li");
+    for(const trackDisplay of tracks){
+        if(trackDisplay.id == order[index]){
+            trackDisplay.innerHTML="<marquee>"+trackDisplay.id+"</marquee>";
+        }else {
+            trackDisplay.innerHTML="<p>"+trackDisplay.id+"</p>";
+        }
+    }
+}
+
+var snowflakes = [];
+var clock = 0;
+
+class Snowflake{
+
+    constructor(element){
+        this.active = false;
+        this.element = element;
+    }
+}
+
+function setupSnowflakes(){
+    var holder = document.getElementById("snowstorm");
+    for(var index = 0; index < 1000; index++){
+        var element = document.createElement("div");
+        element.setAttribute("class", "snowflake");
+        element.style.top = "-10px";
+        snowflakes.push(new Snowflake(element));
+        holder.appendChild(element);
+    }
+    setTimeout(updateTick, 60);
+}
+
+function updateTick(){
+    clock += 1;
+    addNewSnowflakes();
+    updateActiveSnowflakes();
+    disableInactiveSnowflakes();
+    setTimeout(updateTick, 60);
+}
+
+function addNewSnowflakes(){
+    var rollone = Math.random() * 10;
+    var rolltwo = Math.random() * 10;
+    var totalNew = (rollone + rolltwo) - 10;
+    var holder = document.getElementById("snowstorm");
+    for(var index = 0; index < 1000 && totalNew > 0; index++){
+        if(!snowflakes[index].enabled){
+            snowflakes[index].enabled = true;
+            snowflakes[index].element.style.top = "0px";
+            totalNew--;
+            snowflakes[index].element.style.left = (Math.random() * holder.getBoundingClientRect().width) + "px";
+        }
+    }
+}
+
+function updateActiveSnowflakes(){
+    for(var index = 0; index < 1000; index++){
+        if(snowflakes[index].enabled){
+            var posYString = snowflakes[index].element.style.top;
+            var posY = parseInt(posYString.substring(0, posYString.length - 2))
+            snowflakes[index].element.style.top = (posY + 5) + "px";
+        }
+    }
+}
+
+function disableInactiveSnowflakes(){
+    for(var index = 0; index < 1000; index++){
+        if(snowflakes[index].element.getBoundingClientRect().top > document.body.scrollHeight){
+            snowflakes[index].enabled = false;
+        }
+    }
+}
+</script>
